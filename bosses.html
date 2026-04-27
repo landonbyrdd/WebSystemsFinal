@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPO: Boss Timers</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<header>
+    <img src="https://static.wikia.nocookie.net/grand-piece-online/images/e/e6/Site-logo.png">
+    <h1>GPO Boss Timers</h1>
+    <a href="index.html" class="home-btn">Home</a>
+</header>
+
+<main>
+
+<div class="timer-box">
+
+<div class="select-box">
+<select id="seaSelect">
+    <option value="first">First Sea</option>
+    <option value="second">Second Sea</option>
+</select>
+</div>
+
+<div id="firstSea" class="boss-grid"></div>
+
+<div id="secondSea" class="hidden" style="text-align:center;">
+    Second Sea coming soon
+</div>
+
+</div>
+
+</main>
+
+<footer>Grand Piece Online</footer>
+
+<script>
+const bosses = [
+    { name: "Bandit Boss", time: 40, img: "https://static.wikia.nocookie.net/grand-piece-online/images/9/9e/BanditBoss.png" },
+    { name: "Lucid", time: 600, img: "https://static.wikia.nocookie.net/grand-piece-online/images/5/5e/Lucid.png" },
+    { name: "Axe Hand Logan", time: 600, img: "https://static.wikia.nocookie.net/grand-piece-online/images/4/47/AxeHandLogan.png" },
+    { name: "Star Clown", time: 600, img: "https://static.wikia.nocookie.net/grand-piece-online/images/7/7c/Buggy.png" },
+    { name: "Gorilla King", time: 300, img: "https://static.wikia.nocookie.net/grand-piece-online/images/3/3c/GorillaKing.png" },
+    { name: "Saw Shark", time: 540, img: "https://static.wikia.nocookie.net/grand-piece-online/images/6/6c/Arlong.png" },
+    { name: "Head Guardian", time: 600, img: "https://static.wikia.nocookie.net/grand-piece-online/images/placeholder.png" },
+    { name: "Bruno", time: 600, img: "https://static.wikia.nocookie.net/grand-piece-online/images/placeholder.png" },
+    { name: "Malcolm", time: 900, img: "https://static.wikia.nocookie.net/grand-piece-online/images/placeholder.png" },
+    { name: "Thunder God", time: 900, img: "https://static.wikia.nocookie.net/grand-piece-online/images/placeholder.png" },
+    { name: "Gravito", time: 720, img: "https://static.wikia.nocookie.net/grand-piece-online/images/0/0d/Gravito.png" },
+    { name: "Ryu", time: 900, img: "https://static.wikia.nocookie.net/grand-piece-online/images/3/34/Ryu.png" },
+    { name: "Neptune", time: 600, img: "https://static.wikia.nocookie.net/grand-piece-online/images/1/1e/Neptune.png" },
+    { name: "Flame Admiral Zeke", time: 600, img: "https://static.wikia.nocookie.net/grand-piece-online/images/5/57/Zeke.png" },
+    { name: "Captain Zhen", time: 900, img: "https://static.wikia.nocookie.net/grand-piece-online/images/2/23/Zhen.png" },
+    { name: "Sea Serpent", time: 900, img: "https://static.wikia.nocookie.net/grand-piece-online/images/placeholder.png" },
+    { name: "Ashen", time: 900, img: "https://static.wikia.nocookie.net/grand-piece-online/images/placeholder.png" }
+];
+
+const container = document.getElementById("firstSea");
+
+let intervals = {};
+let kills = JSON.parse(localStorage.getItem("kills")) || [];
+let spawnTimes = JSON.parse(localStorage.getItem("spawnTimes")) || [];
+
+function save(){
+    localStorage.setItem("kills", JSON.stringify(kills));
+    localStorage.setItem("spawnTimes", JSON.stringify(spawnTimes));
+}
+
+function format(sec){
+    let m = Math.floor(sec/60);
+    let s = sec%60;
+    return `${m}:${s.toString().padStart(2,"0")}`;
+}
+
+function getLeft(i){
+    if(!spawnTimes[i]) return bosses[i].time;
+    return Math.max(0, Math.floor((spawnTimes[i] - Date.now())/1000));
+}
+
+function update(i){
+    let t = getLeft(i);
+    let el = document.getElementById(`timer${i}`);
+
+    if(t <= 0 && spawnTimes[i]){
+        el.textContent = "Spawned!";
+        clearInterval(intervals[i]);
+    } else {
+        el.textContent = format(t);
+    }
+}
+
+function run(i){
+    clearInterval(intervals[i]);
+    intervals[i] = setInterval(()=>update(i),1000);
+}
+
+function start(i){
+    kills[i] = (kills[i]||0)+1;
+    spawnTimes[i] = Date.now() + bosses[i].time*1000;
+
+    document.getElementById(`kills${i}`).textContent = `Kills: ${kills[i]}`;
+    save();
+    run(i);
+}
+
+function resetBoss(i){
+    clearInterval(intervals[i]);
+    kills[i]=0;
+    spawnTimes[i]=null;
+
+    document.getElementById(`kills${i}`).textContent="Kills: 0";
+    document.getElementById(`timer${i}`).textContent=format(bosses[i].time);
+    save();
+}
+
+bosses.forEach((b,i)=>{
+    kills[i] = kills[i] || 0;
+
+    const card = document.createElement("div");
+    card.className="boss-card";
+
+    card.innerHTML=`
+    <div class="boss-left">
+        <img src="${b.img}">
+        <h3>${b.name}</h3>
+    </div>
+    <div class="boss-right">
+        <div class="timer" id="timer${i}">${format(b.time)}</div>
+        <button class="start-btn" onclick="start(${i})">Start</button>
+        <button class="reset-btn" onclick="resetBoss(${i})">Reset</button>
+        <div class="kills" id="kills${i}">Kills: ${kills[i]}</div>
+    </div>
+    `;
+
+    container.appendChild(card);
+
+    if(spawnTimes[i]) run(i);
+});
+
+document.getElementById("seaSelect").addEventListener("change", e=>{
+    document.getElementById("firstSea").classList.toggle("hidden", e.target.value !== "first");
+    document.getElementById("secondSea").classList.toggle("hidden", e.target.value !== "second");
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPO: Contact Us</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<header>
+    <img src="https://static.wikia.nocookie.net/grand-piece-online/images/e/e6/Site-logo.png" alt="logo">
+    <h1>Grand Piece Online: Contact Us</h1>
+    <a href="index.html" class="home-btn">Home</a>
+</header>
+
+<main>
+
+<div class="form-box">
+<form>
+
+<div class="form-grid">
+
+<div class="form-group">
+<label>Name</label>
+<input type="text" placeholder="Your name">
+</div>
+
+<div class="form-group">
+<label>Email</label>
+<input type="email" placeholder="you@example.com">
+</div>
+
+<div class="form-group">
+<label>Discord Username</label>
+<input type="text" placeholder="User#0000">
+</div>
+
+<div class="form-group">
+<label>Topic</label>
+<select>
+<option>General Question</option>
+<option>Bug Report</option>
+<option>Suggestion</option>
+<option>Account Help</option>
+</select>
+</div>
+
+<div class="form-group full">
+<label>Subject</label>
+<input type="text" placeholder="Brief summary">
+</div>
+
+<div class="form-group full">
+<label>Message</label>
+<textarea placeholder="Describe your question or issue..."></textarea>
+</div>
+
+</div>
+
+<button type="button" class="submit">Submit</button>
+
+</form>
+</div>
+
+</main>
+
+<footer>
+Grand Piece Online
+<img src="https://static.wikia.nocookie.net/grand-piece-online/images/e/e6/Site-logo.png" alt="logo small">
+</footer>
+
+<script>
+document.querySelector(".submit").addEventListener("click", function () {
+
+    const name = document.querySelector('input[placeholder="Your name"]');
+    const email = document.querySelector('input[type="email"]');
+    const discord = document.querySelector('input[placeholder="User#0000"]');
+    const subject = document.querySelector('input[placeholder="Brief summary"]');
+    const message = document.querySelector("textarea");
+
+    let errors = [];
+
+    if (name.value.trim() === "") {
+        errors.push("Name is required.");
+    }
+
+    const emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,}$/i;
+    if (!emailPattern.test(email.value.trim())) {
+        errors.push("Enter a valid email address.");
+    }
+
+    const discordPattern = /^.{2,}#[0-9]{4}$/;
+    if (!discordPattern.test(discord.value.trim())) {
+        errors.push("Discord must be in format: Username#1234");
+    }
+
+    if (subject.value.trim() === "") {
+        errors.push("Subject is required.");
+    }
+
+    if (message.value.trim() === "") {
+        errors.push("Message cannot be empty.");
+    }
+
+    if (errors.length > 0) {
+        alert(errors.join("\n"));
+    } else {
+        alert("Form submitted successfully!");
+        document.querySelector("form").reset();
+    }
+});
+</script>
+
+</body>
+</html>
